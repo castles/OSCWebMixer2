@@ -664,9 +664,19 @@ function ensureValidOrder(nodes, hiddenName)
 
 function navClick(e)
 {
+	//currentTarget, because the tap may land on something inside the link (the status dot)
+	showTab(e.currentTarget);
+}
+
+/**
+ * Show the section belonging to a nav tab
+ * @param {HTMLAnchorElement} tab
+ */
+function showTab(tab)
+{
 	hideSections();
-	document.getElementById(e.target.hash.substr(1) + "-content").classList.add("show");
-	e.target.classList.add("selected");
+	document.getElementById(tab.hash.substr(1) + "-content").classList.add("show");
+	tab.classList.add("selected");
 }
 
 function hideSections()
@@ -687,10 +697,12 @@ for(let tab of navTabs)
 	tab.addEventListener("click", navClick);
 }
 
-//load a specific tab if a hash exists
-if(document.location.hash != "")
+//load a specific tab if a hash exists. Don't fake a click here: Safari follows the
+//link for a synthetic click, which reloads the page over and over
+const hashTab = [...navTabs].find((tab) => tab.hash == document.location.hash);
+if(hashTab)
 {
-	document.querySelector('nav a[href="' + document.location.hash + '"]').dispatchEvent(new Event("click"));
+	showTab(hashTab);
 }
 
 
